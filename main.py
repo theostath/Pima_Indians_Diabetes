@@ -51,17 +51,8 @@ print(df.isnull().values.any())
 
 # This should return False.
 
-# Standardize the variables to get all of them around the same scale.
-# Z-Score standardization: This will take all our variables and transform them to follow a normal distribution having a mean of 0 and a standard deviation of 1.
-
 X = df.drop('Outcome', axis=1) # define the predictor variables
 y = df['Outcome'] # define the target variable
-
-# Standardization (x-μ)/σ
-X = (X-X.mean())/X.std()
-
-# Now inspect the head of the DataFrame again.
-print(X.head())
 
 ## Step 4: Build the Machine Learning Model
 
@@ -72,7 +63,16 @@ print(X.head())
 
 # Here, we will cover the simplest validation approach: we will divide the dataset into two, and hold out one set of data for testing.
 
-X_train,X_test,y_train,y_test = train_test_split(X,y,test_size=0.25) # 25% of dataset size is chosen for the test size.
+# A fixed seed gives the same split on every run, and stratify keeps the share of diabetics equal in both sets.
+SEED = 42
+X_train,X_test,y_train,y_test = train_test_split(X,y,test_size=0.25,random_state=SEED,stratify=y) # 25% of dataset size is chosen for the test size.
+
+# Z-Score standardization (x-μ)/σ gives every variable a mean of 0 and a standard deviation of 1.
+# The mean and the standard deviation come from the training set only: otherwise the model would learn something about the test set.
+mean, std = X_train.mean(), X_train.std()
+X_train = (X_train-mean)/std
+X_test = (X_test-mean)/std
+print(X_train.head())
 
 ## Logistic Regression Classifier
 
@@ -101,7 +101,7 @@ lr_preds = lr.predict(X_test)
 
 from sklearn.tree import DecisionTreeClassifier
 
-dt = DecisionTreeClassifier()
+dt = DecisionTreeClassifier(random_state=SEED)
 dt.fit(X_train,y_train)
 
 dt_preds = dt.predict(X_test)
@@ -120,7 +120,7 @@ dt_preds = dt.predict(X_test)
 # In classification problems like this one, the output is the majority class prediction of all the decision trees.
 
 from sklearn.ensemble import RandomForestClassifier
-rf = RandomForestClassifier()
+rf = RandomForestClassifier(random_state=SEED)
 rf.fit(X_train,y_train)
 
 rf_preds = rf.predict(X_test)
@@ -140,7 +140,7 @@ rf_preds = rf.predict(X_test)
 # A chain of decision trees are added to form a sequential model that minimizes the overall residual.
 
 from xgboost import XGBClassifier
-xgb = XGBClassifier()
+xgb = XGBClassifier(random_state=SEED)
 xgb.fit(X_train,y_train)
 
 xgb_preds = xgb.predict(X_test)
