@@ -18,8 +18,9 @@ cd anaconda3/envs/PimaIndianDiabetes
 
 # Install the prerequisites
 
-Use pip install to install the packages needed to run the code. These are the following:
-pandas, numpy, matplotlib, seaborn, scikit-learn and xgboost.
+```
+pip install -r requirements.txt
+```
 
 # Download the dataset
 
@@ -27,7 +28,7 @@ Download the dataset from Kaggle: https://www.kaggle.com/datasets/uciml/pima-ind
 
 # Run the code
 
-Then you can download main.py and run it in the terminal:
+Put `diabetes.csv` next to main.py and run it in the terminal:
 
 ```
 python main.py
@@ -59,10 +60,10 @@ Therefore, we use the predictors in four different ML models to find out the tar
 
 # ML models
 
-First, we standardize the variables to have a mean of 0 and standard deviation of 1.
-We do that by subtracting the mean value and dividing by the standard deviation of each variable.
+First, we split the data into two sets, training (75%) and testing (25%). The seed is fixed, so every run gives the same split.
 
-Then, we split the data into two sets, training and testing.
+Then, we standardize the variables to have a mean of 0 and standard deviation of 1.
+We do that by subtracting the mean value and dividing by the standard deviation of each variable. Both come from the training set only, so that nothing about the test set reaches the models.
 
 Then we apply these four ML models:
 Logistic Regression Classifier
@@ -75,6 +76,15 @@ XGBoost Classifier
 
 # Evaluation
 
-Finally, we plot the accuracy of each model.
+Finally, we print and plot the accuracy of each model on the 192 people of the test set:
 
-![accuracy](https://user-images.githubusercontent.com/24894934/170034817-df46567b-18be-4be4-90d2-bfd51ce4bff9.png)
+| Model | Accuracy |
+| --- | --- |
+| Random Forest | 75.0% |
+| Decision Tree | 74.5% |
+| Logistic Regression | 73.4% |
+| XGBoost | 72.4% |
+
+Always answering "not diabetic" would already be right for about 65% of the people. The models are too close to each other to name a winner from one split, and other versions of the packages can move the numbers a little.
+
+In this dataset a 0 in Glucose, BloodPressure, SkinThickness, Insulin or BMI means that the value is missing (374 of 768 people have no Insulin value). The code uses these zeros as they are.
